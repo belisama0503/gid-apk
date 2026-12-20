@@ -1,172 +1,131 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Astra H GID</title>
-<style>
-  :root {
-    --bg: #0c0402;
-    --line: #ff6a1a;
-    --amber: #ff8c24;
-    --amber-soft: #d95b12;
-    --btn-bg: #2a0d05;
-  }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Astra H GID</title>
+  <style>
+    :root {
+      --bg: #0c0402;
+      --line: #ff6a1a;
+      --amber: #ff8c24;
+      --amber-soft: #d95b12;
+      --btn-bg: #2a0d05;
+    }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--amber);
-    font-family: "Segoe UI", Roboto, Arial, sans-serif;
-  }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--amber);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
 
-  .gid-frame {
-    width: 100vw;
-    height: 100vh;
-    padding: 14px 18px;
-    background: radial-gradient(circle at 50% 35%, #2b0c04 0%, #120502 65%, #080201 100%);
-    display: flex;
-    flex-direction: column;
-  }
+    .gid-frame {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      border: 2px solid var(--line);
+    }
 
-  .gid-box {
-    width: 100%;
-    height: 100%;
-    border: 2px solid var(--line);
-    border-radius: 10px;
-    background: linear-gradient(180deg, rgba(48,14,5,0.72) 0%, rgba(18,5,2,0.92) 100%);
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    padding: 14px 22px 16px;
-    box-shadow: inset 0 0 28px rgba(255, 106, 26, 0.14);
-  }
+    .left-panel {
+      padding: 18px;
+      border-right: 2px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
 
-  .top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-bottom: 2px solid var(--amber-soft);
-    padding-bottom: 10px;
-  }
+    .right-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
 
-  .date-text {
-    font-size: clamp(22px, 3.8vw, 40px);
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--amber);
-  }
+    #clock {
+      font-size: clamp(44px, 9vw, 96px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 2px;
+    }
 
-  .center-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
+    #date {
+      font-size: clamp(18px, 3vw, 30px);
+      color: var(--amber-soft);
+      margin-top: 8px;
+    }
 
-  .clock-text {
-    font-size: clamp(80px, 23vw, 198px);
-    font-weight: 900;
-    line-height: 0.95;
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-    color: var(--amber);
-  }
+    #weatherEl {
+      font-size: clamp(18px, 2.6vw, 28px);
+    }
 
-  .weather-text {
-    font-size: clamp(14px, 2.4vw, 24px);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--amber-soft);
-    text-transform: uppercase;
-  }
-
-  .bottom-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-top: 2px solid var(--amber-soft);
-    padding-top: 10px;
-    min-height: 52px;
-  }
-
-  .gid-tag {
-    font-size: clamp(12px, 1.8vw, 18px);
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    color: var(--amber-soft);
-  }
-
-  .home-btn {
-    border: 2px solid var(--line);
-    background: var(--btn-bg);
-    color: var(--amber);
-    font-size: clamp(14px, 2.1vw, 20px);
-    font-weight: 900;
-    letter-spacing: 0.1em;
-    padding: 10px 20px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-</style>
+    #homeBtn {
+      background: var(--btn-bg);
+      color: var(--amber);
+      border: 1px solid var(--line);
+      padding: 10px 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
   <div class="gid-frame">
-    <div class="gid-box">
-      <div class="top-bar">
-        <div id="dateEl" class="date-text">--.--.----</div>
+    <div class="left-panel">
+      <div>
+        <div id="clock">--:--:--</div>
+        <div id="date">-- --- ----</div>
       </div>
-
-      <div class="center-stage">
-        <div id="clockEl" class="clock-text">--:--</div>
-        <div id="weatherEl" class="weather-text">MUĞLA · BEKLENİYOR</div>
-      </div>
-
-      <div class="bottom-bar">
-        <div class="gid-tag">ASTRA H · GID</div>
-        <button id="homeBtn" class="home-btn" type="button">ANA EKRAN</button>
-      </div>
+      <div id="weatherEl">MUĞLA --°C</div>
+    </div>
+    <div class="right-panel">
+      <button id="homeBtn" type="button">TAM EKRAN</button>
     </div>
   </div>
 
   <script>
-    const CACHE_KEY = "astra_gid_wx_v1";
-    const WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.2153&longitude=28.3636&current=temperature_2m,weather_code&timezone=Europe%2FIstanbul";
-
-    const codeMap = {
-      0: "AÇIK", 1: "AZ BULUTLU", 2: "PARÇALI BULUTLU", 3: "KAPALI",
-      45: "SİSLİ", 48: "KIRAĞI", 51: "ÇİNTİ", 61: "YAĞMURLU",
-      63: "ORTA YAĞMUR", 71: "KARLI", 80: "SAĞANAK", 95: "FIRTINA"
-    };
+    const WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.2153&longitude=28.3636&current=temperature_2m,weather_code&timezone=auto";
+    const CACHE_KEY = "astra_gid_weather_cache_v1";
 
     function updateClock() {
       const now = new Date();
-      const d = String(now.getDate()).padStart(2, "0");
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const y = now.getFullYear();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
+      const clockEl = document.getElementById("clock") || document.getElementById("time");
+      const dateEl = document.getElementById("date");
 
-      document.getElementById("dateEl").textContent = ${d}.${m}.${y};
-      document.getElementById("clockEl").textContent = ${hh}:${mm};
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString("tr-TR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
+
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString("tr-TR", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+      }
     }
 
-    function renderWeather(data, cached = false) {
-      if (!data) return;
-      const desc = codeMap[data.code] || "VERİ";
-      const tag = cached ? " · ÖNBELLEK" : "";
-      document.getElementById("weatherEl").textContent = MUĞLA · ${Math.round(data.temp)}°C · ${desc}${tag};
+    function renderWeather(data, isCached) {
+      const el = document.getElementById("weatherEl");
+      if (!el || !data || data.temp === undefined) return;
+      const tag = isCached ? " (önbellek)" : "";
+      el.textContent = MUĞLA ${Math.round(data.temp)}°C${tag};
     }
 
     async function fetchWeather() {
@@ -191,16 +150,4 @@
 
     function enterFullscreen() {
       const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (req) req.call(el).catch(() => {});
-    }
-
-    document.getElementById("homeBtn").addEventListener("click", enterFullscreen);
-
-    updateClock();
-    setInterval(updateClock, 1000);
-    fetchWeather();
-    setInterval(fetchWeather, 15 * 60 * 1000);
-  </script>
-</body>
-</html>
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.
