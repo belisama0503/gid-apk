@@ -6,11 +6,12 @@
   <title>UK GID</title>
   <style>
     :root {
-      --bg: #0c0402;
+      --bg: #0b0302;
+      --panel: #150503;
       --line: #ff6a1a;
-      --amber: #ff8c24;
-      --amber-soft: #d95b12;
-      --btn-bg: #2a0d05;
+      --amber: #ff9429;
+      --amber-soft: #e06416;
+      --btn-bg: #290c05;
     }
 
     * {
@@ -30,158 +31,203 @@
       font-family: "Segoe UI", Roboto, Arial, sans-serif;
     }
 
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .gid-frame {
       width: 100%;
       height: 100%;
-      padding: 20px;
+      background: radial-gradient(circle at 50% 50%, #240803 0%, var(--panel) 68%, var(--bg) 100%);
       border: 2px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      box-shadow: inset 0 0 24px rgba(255, 106, 26, 0.16);
+      display: grid;
+      grid-template-rows: 18% 64% 18%;
     }
 
     .top-bar {
-      text-align: center;
-      font-size: clamp(16px, 2.2vw, 24px);
-      color: var(--amber-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 18px;
+      border-bottom: 1.5px solid var(--line);
+      font-size: clamp(16px, 3.2vw, 28px);
+      font-weight: 700;
       letter-spacing: 2px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 10px;
+      color: var(--amber);
+      text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .center-box {
-      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      text-align: center;
+      padding: 8px 16px;
+      gap: 10px;
     }
 
     #clock, #time, #clockEl, #timeEl, #saat {
-      font-size: clamp(54px, 12vw, 128px);
+      font-size: clamp(58px, 19vw, 136px);
       font-weight: 700;
-      line-height: 1.05;
+      line-height: 0.98;
       letter-spacing: 4px;
+      color: var(--amber);
+      text-shadow: 0 0 22px rgba(255, 148, 41, 0.25);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     #weatherEl {
-      font-size: clamp(18px, 2.8vw, 30px);
+      font-size: clamp(16px, 3.6vw, 30px);
+      font-weight: 600;
+      letter-spacing: 1.5px;
       color: var(--amber-soft);
-      letter-spacing: 1px;
+      padding: 4px 14px;
+      border-top: 1px solid rgba(255, 106, 26, 0.45);
+      border-bottom: 1px solid rgba(255, 106, 26, 0.45);
+      white-space: nowrap;
     }
 
     .bottom-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto;
       align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid var(--line);
-      padding-top: 12px;
+      padding: 0 18px;
+      border-top: 1.5px solid var(--line);
+      gap: 12px;
     }
 
     #brandLabel {
-      font-size: clamp(18px, 2.5vw, 26px);
+      justify-self: start;
+      font-size: clamp(18px, 3.4vw, 28px);
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
+      color: var(--amber);
     }
 
     #homeBtn {
+      justify-self: end;
       background: var(--btn-bg);
       color: var(--amber);
-      border: 1px solid var(--line);
-      padding: 10px 18px;
-      font-size: 15px;
-      font-weight: 600;
+      border: 1.5px solid var(--line);
+      padding: 8px 16px;
+      font-size: clamp(12px, 2.2vw, 16px);
+      font-weight: 700;
+      letter-spacing: 1.2px;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #homeBtn:active {
+      background: var(--line);
+      color: var(--bg);
     }
   </style>
 </head>
 <body>
-  <div class="gid-frame">
-    <div class="top-bar">
-      <span id="date">-- --- ----</span>
-    </div>
+  <div class="stage">
+    <div class="gid-frame">
+      <div class="top-bar">
+        <span id="date">-- --- ----</span>
+      </div>
 
-    <div class="center-box">
-      <div id="clock">--:--:--</div>
-      <div id="weatherEl">MUĞLA · BEKLENİYOR</div>
-    </div>
+      <div class="center-box">
+        <div id="clock">--:--:--</div>
+        <div id="weatherEl">MUĞLA · BEKLENİYOR</div>
+      </div>
 
-    <div class="bottom-bar">
-      <div id="brandLabel">UK</div>
-      <button id="homeBtn" type="button">ANA EKRAN</button>
+      <div class="bottom-bar">
+        <div id="brandLabel">UK</div>
+        <button id="homeBtn" type="button">ANA EKRAN</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.2153&longitude=28.3636&current=temperature_2m,weather_code&timezone=auto";
-    const CACHE_KEY = "astra_gid_weather_cache_v1";
+    var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.2153&longitude=28.3636&current=temperature_2m,weather_code&timezone=auto";
+    var CACHE_KEY = "uk_gid_weather_cache_v1";
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
 
     function updateClock() {
-      const now = new Date();
-
-      const timeText = now.toLocaleTimeString("tr-TR", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      });
-
-      const dateText = now.toLocaleDateString("tr-TR", {
+      var now = new Date();
+      var timeText = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+      var dateText = now.toLocaleDateString("tr-TR", {
         weekday: "short",
         day: "2-digit",
         month: "short",
         year: "numeric"
       });
 
-      const clockTargets = ["clock", "time", "clockEl", "timeEl", "saat"];
-      for (let i = 0; i < clockTargets.length; i++) {
-        const el = document.getElementById(clockTargets[i]);
+      var clockTargets = ["clock", "time", "clockEl", "timeEl", "saat"];
+      for (var i = 0; i < clockTargets.length; i++) {
+        var el = document.getElementById(clockTargets[i]);
         if (el) el.textContent = timeText;
       }
 
-      const dateTargets = ["date", "dateEl", "tarih"];
-      for (let i = 0; i < dateTargets.length; i++) {
-        const el = document.getElementById(dateTargets[i]);
-        if (el) el.textContent = dateText;
+      var dateTargets = ["date", "dateEl", "tarih"];
+      for (var j = 0; j < dateTargets.length; j++) {
+        var dEl = document.getElementById(dateTargets[j]);
+        if (dEl) dEl.textContent = dateText;
       }
     }
 
     function renderWeather(data, isCached) {
-      const el = document.getElementById("weatherEl");
+      var el = document.getElementById("weatherEl");
       if (!el || !data || typeof data.temp !== "number") return;
-      const tag = isCached ? " (önbellek)" : "";
-      el.textContent = MUĞLA ${Math.round(data.temp)}°C${tag};
+      var tag = isCached ? " (önbellek)" : "";
+      el.textContent = "MUĞLA " + Math.round(data.temp) + "°C" + tag;
     }
 
-    async function fetchWeather() {
-      try {
-        const res = await fetch(WX_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error("http");
-        const json = await res.json();
-        const payload = {
-          temp: json.current.temperature_2m,
-          code: json.current.weather_code,
-          ts: Date.now()
-        };
-        localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
-        renderWeather(payload, false);
-      } catch (_) {
+    function fetchWeather() {
+      if (typeof fetch !== "function") return;
+      fetch(WX_URL, { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("http");
+          return res.json();
+        })
+        .then(function (json) {
+          if (!json || !json.current) return;
+          var payload = {
+            temp: json.current.temperature_2m,
+            code: json.current.weather_code,
+            ts: Date.now()
+          };
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+          } catch (_) {}
+          renderWeather(payload, false);
+        })
+        .catch(function () {
+          try {
+            var saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+            if (saved) renderWeather(saved, true);
+          } catch (_) {}
+        });
+    }
+
+    function enterFullscreen() {
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) {
         try {
-          const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-          if (saved) renderWeather(saved, true);
+          var out = req.call(el);
+          if (out && typeof out.catch === "function") out.catch(function () {});
         } catch (_) {}
       }
     }
 
-    function enterFullscreen() {
-      const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (req) req.call(el).catch(() => {});
-    }
-
-    const homeBtn = document.getElementById("homeBtn");
+    var homeBtn = document.getElementById("homeBtn");
     if (homeBtn) {
       homeBtn.addEventListener("click", enterFullscreen);
     }
