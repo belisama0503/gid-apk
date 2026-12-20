@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Astra H GID</title>
+  <title>UK GID</title>
   <style>
     :root {
       --bg: #0c0402;
@@ -33,64 +33,84 @@
     .gid-frame {
       width: 100%;
       height: 100%;
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      padding: 20px;
       border: 2px solid var(--line);
-    }
-
-    .left-panel {
-      padding: 18px;
-      border-right: 2px solid var(--line);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    .right-panel {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    #clock {
-      font-size: clamp(44px, 9vw, 96px);
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: 2px;
-    }
-
-    #date {
-      font-size: clamp(18px, 3vw, 30px);
+    .top-bar {
+      text-align: center;
+      font-size: clamp(16px, 2.2vw, 24px);
       color: var(--amber-soft);
-      margin-top: 8px;
+      letter-spacing: 2px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+
+    .center-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    #clock, #time, #clockEl, #timeEl, #saat {
+      font-size: clamp(54px, 12vw, 128px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 4px;
+      font-variant-numeric: tabular-nums;
     }
 
     #weatherEl {
-      font-size: clamp(18px, 2.6vw, 28px);
+      font-size: clamp(18px, 2.8vw, 30px);
+      color: var(--amber-soft);
+      letter-spacing: 1px;
+    }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    #brandLabel {
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 700;
+      letter-spacing: 2px;
     }
 
     #homeBtn {
       background: var(--btn-bg);
       color: var(--amber);
       border: 1px solid var(--line);
-      padding: 10px 16px;
-      font-size: 16px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="gid-frame">
-    <div class="left-panel">
-      <div>
-        <div id="clock">--:--:--</div>
-        <div id="date">-- --- ----</div>
-      </div>
-      <div id="weatherEl">MUĞLA --°C</div>
+    <div class="top-bar">
+      <span id="date">-- --- ----</span>
     </div>
-    <div class="right-panel">
-      <button id="homeBtn" type="button">TAM EKRAN</button>
+
+    <div class="center-box">
+      <div id="clock">--:--:--</div>
+      <div id="weatherEl">MUĞLA · BEKLENİYOR</div>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="brandLabel">UK</div>
+      <button id="homeBtn" type="button">ANA EKRAN</button>
     </div>
   </div>
 
@@ -100,180 +120,37 @@
 
     function updateClock() {
       const now = new Date();
-      const clockEl = document.getElementById("clock") || document.getElementById("time");
-      const dateEl = document.getElementById("date");
 
-      if (clockEl) {
-        clockEl.textContent = now.toLocaleTimeString("tr-TR", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        });
+      const timeText = now.toLocaleTimeString("tr-TR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+
+      const dateText = now.toLocaleDateString("tr-TR", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+
+      const clockTargets = ["clock", "time", "clockEl", "timeEl", "saat"];
+      for (let i = 0; i < clockTargets.length; i++) {
+        const el = document.getElementById(clockTargets[i]);
+        if (el) el.textContent = timeText;
       }
 
-      if (dateEl) {
-        dateEl.textContent = now.toLocaleDateString("tr-TR", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric"
-        });
-      }
-    }
-
-    function renderWeather(data, isCached) {
-      const el = document.getElementById("weatherEl");
-      if (!el || !data || data.temp === undefined) return;
-      const tag = isCached ? " (önbellek)" : "";
-      el.textContent = MUĞLA ${Math.round(data.temp)}°C${tag};
-    }
-
-    async function fetchWeather() {
-      try {
-        const res = await fetch(WX_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error("http");
-        const json = await res.json();
-        const payload = {
-          temp: json.current.temperature_2m,
-          code: json.current.weather_code,
-          ts: Date.now()
-        };
-        localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
-        renderWeather(payload, false);
-      } catch (_) {
-        try {
-          const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-          if (saved) renderWeather(saved, true);
-        } catch (_) {}
-      }
-    }
-
-    <!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Astra H GID</title>
-  <style>
-    :root {
-      --bg: #0c0402;
-      --line: #ff6a1a;
-      --amber: #ff8c24;
-      --amber-soft: #d95b12;
-      --btn-bg: #2a0d05;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--amber);
-      font-family: "Segoe UI", Roboto, Arial, sans-serif;
-    }
-
-    .gid-frame {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      border: 2px solid var(--line);
-    }
-
-    .left-panel {
-      padding: 18px;
-      border-right: 2px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .right-panel {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    #clock {
-      font-size: clamp(44px, 9vw, 96px);
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: 2px;
-    }
-
-    #date {
-      font-size: clamp(18px, 3vw, 30px);
-      color: var(--amber-soft);
-      margin-top: 8px;
-    }
-
-    #weatherEl {
-      font-size: clamp(18px, 2.6vw, 28px);
-    }
-
-    #homeBtn {
-      background: var(--btn-bg);
-      color: var(--amber);
-      border: 1px solid var(--line);
-      padding: 10px 16px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <div class="gid-frame">
-    <div class="left-panel">
-      <div>
-        <div id="clock">--:--:--</div>
-        <div id="date">-- --- ----</div>
-      </div>
-      <div id="weatherEl">MUĞLA --°C</div>
-    </div>
-    <div class="right-panel">
-      <button id="homeBtn" type="button">TAM EKRAN</button>
-    </div>
-  </div>
-
-  <script>
-    const WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.2153&longitude=28.3636&current=temperature_2m,weather_code&timezone=auto";
-    const CACHE_KEY = "astra_gid_weather_cache_v1";
-
-    function updateClock() {
-      const now = new Date();
-      const clockEl = document.getElementById("clock") || document.getElementById("time");
-      const dateEl = document.getElementById("date");
-
-      if (clockEl) {
-        clockEl.textContent = now.toLocaleTimeString("tr-TR", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        });
-      }
-
-      if (dateEl) {
-        dateEl.textContent = now.toLocaleDateString("tr-TR", {
-          weekday: "short",
-          day: "2-digit",
-          month: "short",
-          year: "numeric"
-        });
+      const dateTargets = ["date", "dateEl", "tarih"];
+      for (let i = 0; i < dateTargets.length; i++) {
+        const el = document.getElementById(dateTargets[i]);
+        if (el) el.textContent = dateText;
       }
     }
 
     function renderWeather(data, isCached) {
       const el = document.getElementById("weatherEl");
-      if (!el || !data || data.temp === undefined) return;
+      if (!el || !data || typeof data.temp !== "number") return;
       const tag = isCached ? " (önbellek)" : "";
       el.textContent = MUĞLA ${Math.round(data.temp)}°C${tag};
     }
@@ -300,4 +177,19 @@
 
     function enterFullscreen() {
       const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (req) req.call(el).catch(() => {});
+    }
+
+    const homeBtn = document.getElementById("homeBtn");
+    if (homeBtn) {
+      homeBtn.addEventListener("click", enterFullscreen);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    fetchWeather();
+    setInterval(fetchWeather, 15 * 60 * 1000);
+  </script>
+</body>
+</html>
