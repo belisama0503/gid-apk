@@ -5,6 +5,10 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,12 +22,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare Gradle wrapper & build APK
+      - name: Accept SDK licenses & build APK
         run: |
-          gradle wrapper --gradle-version 8.5 --distribution-type bin
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --gradle-version 8.5 --distribution-type bin
+          fi
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
