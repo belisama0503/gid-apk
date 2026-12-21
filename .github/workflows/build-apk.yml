@@ -25,27 +25,43 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('*/.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('*/.gradle', '*/.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 
       - name: Accept SDK licenses & build APK
         run: |
+          set -e
           (yes || true) | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
-          gradle wrapper --gradle-version 8.7 --distribution-type bin
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
           chmod +x ./gradlew
           for i in 1 2 3; do
-            ./gradlew assembleDebug --no-daemon --refresh-dependencies && break
-            echo "Retry $i after Maven 429..."
+            if ./gradlew assembleDebug --no-daemon --stacktrace; then
+              break
+            fi
+            echo "Retry $i after transient failure..."
             sleep 25
           done
+
+      - name: Inspect outputs
+        run: |
+          ls -la
+          ls -la app 2>/dev/null || true
+          find . -maxdepth 6 -type f -name "*.apk" -print || true
+          mkdir -p dist
+          apk=$(find . -type f -name "*.apk" | head -n 1 || true)
+          if [ -n "$apk" ]; then
+            cp "$apk" dist/app-debug.apk
+            echo "COPIED=$apk"
+          else
+            echo "NO_APK_FOUND"
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: gid-apk
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            app/build/outputs/apk/debug/*.apk
-            */outputs/apk//.apk
-          if-no-files-found: warn
+          path: dist/app-debug.apk
+          if-no-files-found: error
