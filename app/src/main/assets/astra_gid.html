@@ -34,10 +34,11 @@
     .stage {
       width: 100vw;
       height: 100vh;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: opacity 0.2s ease;
     }
 
     .gid-frame {
@@ -51,17 +52,39 @@
     }
 
     .top-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: center;
-      padding: 0 18px;
+      padding: 0 16px;
       border-bottom: 1.5px solid var(--line);
-      font-size: clamp(16px, 3.2vw, 28px);
+      font-size: clamp(14px, 2.5vw, 24px);
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       color: var(--amber);
       text-transform: uppercase;
       white-space: nowrap;
+      gap: 10px;
+    }
+
+    #iceWarn {
+      justify-self: start;
+      color: #ffb866;
+      opacity: 0;
+      font-size: clamp(12px, 2vw, 18px);
+    }
+
+    #iceWarn.is-active {
+      opacity: 1;
+    }
+
+    #date {
+      justify-self: center;
+    }
+
+    #dimLabel {
+      justify-self: end;
+      color: var(--amber-soft);
+      font-size: clamp(12px, 2vw, 18px);
     }
 
     .center-box {
@@ -74,19 +97,19 @@
       gap: 10px;
     }
 
-    #clock, #time, #clockEl, #timeEl, #saat {
-      font-size: clamp(58px, 19vw, 136px);
+    #clock {
+      font-size: clamp(64px, 20vw, 144px);
       font-weight: 700;
       line-height: 0.98;
-      letter-spacing: 4px;
+      letter-spacing: 3px;
       color: var(--amber);
-      text-shadow: 0 0 22px rgba(255, 148, 41, 0.25);
+      text-shadow: 0 0 18px rgba(255, 148, 41, 0.22);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
     #weatherEl {
-      font-size: clamp(16px, 3.6vw, 30px);
+      font-size: clamp(16px, 3.4vw, 28px);
       font-weight: 600;
       letter-spacing: 1.5px;
       color: var(--amber-soft);
@@ -98,45 +121,130 @@
 
     .bottom-bar {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: auto 1fr auto auto auto;
       align-items: center;
-      padding: 0 18px;
+      padding: 0 16px;
       border-top: 1.5px solid var(--line);
-      gap: 12px;
+      gap: 10px;
     }
 
     #brandLabel {
       justify-self: start;
-      font-size: clamp(18px, 3.4vw, 28px);
+      font-size: clamp(18px, 3.2vw, 28px);
       font-weight: 700;
       letter-spacing: 3px;
       color: var(--amber);
     }
 
-    #homeBtn {
-      justify-self: end;
+    #tripEl {
+      justify-self: center;
+      font-size: clamp(14px, 2.3vw, 22px);
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--amber-soft);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .gid-btn {
       background: var(--btn-bg);
       color: var(--amber);
       border: 1.5px solid var(--line);
-      padding: 8px 16px;
-      font-size: clamp(12px, 2.2vw, 16px);
+      padding: 6px 12px;
+      font-size: clamp(11px, 1.9vw, 15px);
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    #homeBtn:active {
+    .gid-btn:active {
       background: var(--line);
       color: var(--bg);
+    }
+
+    #splashScreen {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 999;
+      background: radial-gradient(circle at 50% 45%, #260903 0%, #0d0302 72%, #050101 100%);
+      display: grid;
+      grid-template-rows: 18% 64% 18%;
+      padding: 12px;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+
+    #splashScreen.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .splash-top,
+    .splash-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      color: var(--amber-soft);
+      font-size: clamp(16px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .splash-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 106, 26, 0.35);
+      border-bottom: 1px solid rgba(255, 106, 26, 0.35);
+    }
+
+    .splash-welcome {
+      font-size: clamp(44px, 11vw, 96px);
+      font-weight: 800;
+      letter-spacing: 8px;
+      color: var(--amber);
+      text-shadow: 0 0 18px rgba(255, 148, 41, 0.45);
+      line-height: 1.05;
+    }
+
+    .splash-sub {
+      font-size: clamp(12px, 2vw, 18px);
+      letter-spacing: 3px;
+      color: var(--amber-soft);
+      text-transform: uppercase;
     }
   </style>
 </head>
 <body>
-  <div class="stage">
+  <div id="splashScreen" aria-hidden="true">
+    <div class="splash-top">
+      <span id="splashClock">--:--:--</span>
+      <span>GID</span>
+    </div>
+    <div class="splash-center">
+      <div class="splash-welcome">WELCOME</div>
+      <div class="splash-sub">CHECK OK</div>
+    </div>
+    <div class="splash-bottom">
+      <span id="splashDate">--.--.----</span>
+      <span>18/64/18</span>
+    </div>
+  </div>
+
+  <div class="stage" id="stageEl">
     <div class="gid-frame">
       <div class="top-bar">
+        <span id="iceWarn">❄️ BUZ</span>
         <span id="date">-- --- ----</span>
+        <span id="dimLabel">DIM 100%</span>
       </div>
 
       <div class="center-box">
@@ -146,7 +254,10 @@
 
       <div class="bottom-bar">
         <div id="brandLabel">UK</div>
-        <button id="homeBtn" type="button">ANA EKRAN</button>
+        <div id="tripEl">SÜRÜŞ 00:00:00</div>
+        <button id="dimBtn" class="gid-btn" type="button">GECE</button>
+        <button id="resetTripBtn" class="gid-btn" type="button">SIFIRLA</button>
+        <button id="homeBtn" class="gid-btn" type="button">ÇIKIŞ</button>
       </div>
     </div>
   </div>
@@ -154,9 +265,122 @@
   <script>
     var WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=37.2153&longitude=28.3636&current=temperature_2m,weather_code&timezone=auto";
     var CACHE_KEY = "uk_gid_weather_cache_v1";
+    var TRIP_KEY = "uk_gid_trip_state_v1";
+    var DIM_KEY = "uk_gid_dim_idx_v1";
+
+    var DIM_LEVELS = [1, 0.7, 0.4, 0.22];
+    var dimIdx = 0;
+
+    var tripSeconds = 0;
+    var tripLastTs = Date.now();
+    var lastResetConfirmTs = 0;
 
     function pad2(n) {
       return n < 10 ? "0" + n : String(n);
+    }
+
+    function padDotDate(now) {
+      return pad2(now.getDate()) + "." + pad2(now.getMonth() + 1) + "." + now.getFullYear();
+    }
+
+    function formatDuration(totalSec) {
+      var s = Math.max(0, Math.floor(totalSec));
+      var h = Math.floor(s / 3600);
+      var m = Math.floor((s % 3600) / 60);
+      var sec = s % 60;
+      return pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
+    }
+
+    function loadDimState() {
+      try {
+        var raw = localStorage.getItem(DIM_KEY);
+        var idx = parseInt(raw, 10);
+        if (!isNaN(idx) && idx >= 0 && idx < DIM_LEVELS.length) {
+          dimIdx = idx;
+        }
+      } catch (_) {}
+      applyDim();
+    }
+
+    function applyDim() {
+      var val = DIM_LEVELS[dimIdx];
+      var stage = document.getElementById("stageEl");
+      var label = document.getElementById("dimLabel");
+      var btn = document.getElementById("dimBtn");
+      if (stage) stage.style.opacity = String(val);
+      if (label) label.textContent = "DIM " + Math.round(val * 100) + "%";
+      if (btn) btn.textContent = dimIdx === 0 ? "GECE" : "DIM " + Math.round(val * 100) + "%";
+      try {
+        localStorage.setItem(DIM_KEY, String(dimIdx));
+      } catch (_) {}
+    }
+
+    function cycleDim() {
+      dimIdx = (dimIdx + 1) % DIM_LEVELS.length;
+      applyDim();
+    }
+
+    function loadTripState() {
+      try {
+        var raw = localStorage.getItem(TRIP_KEY);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.sec === "number" && parsed.sec >= 0) {
+          tripSeconds = Math.floor(parsed.sec);
+        }
+        if (parsed && typeof parsed.ts === "number" && parsed.ts > 0) {
+          var delta = Math.floor((Date.now() - parsed.ts) / 1000);
+          if (delta > 0 && delta < 86400) {
+            tripSeconds += delta;
+          }
+        }
+      } catch (_) {}
+      tripLastTs = Date.now();
+    }
+
+    function saveTripState() {
+      try {
+        localStorage.setItem(TRIP_KEY, JSON.stringify({
+          sec: tripSeconds,
+          ts: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function renderTrip() {
+      var el = document.getElementById("tripEl");
+      if (el) el.textContent = "SÜRÜŞ " + formatDuration(tripSeconds);
+    }
+
+    function tickTrip() {
+      var nowTs = Date.now();
+      var diff = Math.floor((nowTs - tripLastTs) / 1000);
+      if (diff >= 1) {
+        tripSeconds += diff;
+        tripLastTs = nowTs - ((nowTs - tripLastTs) % 1000);
+        renderTrip();
+        saveTripState();
+      }
+    }
+
+    function resetTrip() {
+      var now = Date.now();
+      var btn = document.getElementById("resetTripBtn");
+      if (tripSeconds >= 10 && now - lastResetConfirmTs > 2500) {
+        lastResetConfirmTs = now;
+        if (btn) btn.textContent = "EMİN Mİ?";
+        setTimeout(function () {
+          if (btn && btn.textContent === "EMİN Mİ?") btn.textContent = "SIFIRLA";
+        }, 2500);
+        return;
+      }
+
+      lastResetConfirmTs = 0;
+      tripSeconds = 0;
+      tripLastTs = now;
+      if (btn) btn.textContent = "SIFIRLA";
+      renderTrip();
+      saveTripState();
     }
 
     function updateClock() {
@@ -169,24 +393,34 @@
         year: "numeric"
       });
 
-      var clockTargets = ["clock", "time", "clockEl", "timeEl", "saat"];
-      for (var i = 0; i < clockTargets.length; i++) {
-        var el = document.getElementById(clockTargets[i]);
-        if (el) el.textContent = timeText;
-      }
+      var clockEl = document.getElementById("clock");
+      var dateEl = document.getElementById("date");
+      var spClock = document.getElementById("splashClock");
+      var spDate = document.getElementById("splashDate");
 
-      var dateTargets = ["date", "dateEl", "tarih"];
-      for (var j = 0; j < dateTargets.length; j++) {
-        var dEl = document.getElementById(dateTargets[j]);
-        if (dEl) dEl.textContent = dateText;
+      if (clockEl) clockEl.textContent = timeText;
+      if (dateEl) dateEl.textContent = dateText;
+      if (spClock) spClock.textContent = timeText;
+      if (spDate) spDate.textContent = padDotDate(now);
+    }
+
+    function updateIceWarning(temp) {
+      var iceEl = document.getElementById("iceWarn");
+      if (!iceEl) return;
+      if (typeof temp === "number" && temp <= 3) {
+        iceEl.textContent = "❄️ " + Math.round(temp) + "°C";
+        iceEl.className = "is-active";
+      } else {
+        iceEl.className = "";
       }
     }
 
     function renderWeather(data, isCached) {
       var el = document.getElementById("weatherEl");
       if (!el || !data || typeof data.temp !== "number") return;
-      var tag = isCached ? " (önbellek)" : "";
-      el.textContent = "MUĞLA " + Math.round(data.temp) + "°C" + tag;
+      var tag = isCached ? " · ÖNBELLEK" : "";
+      el.textContent = "MUĞLA · " + Math.round(data.temp) + "°C" + tag;
+      updateIceWarning(data.temp);
     }
 
     function fetchWeather() {
@@ -216,24 +450,63 @@
         });
     }
 
-    function enterFullscreen() {
-      var el = document.documentElement;
-      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (req) {
-        try {
-          var out = req.call(el);
-          if (out && typeof out.catch === "function") out.catch(function () {});
-        } catch (_) {}
-      }
+    function hideSplash() {
+      var splash = document.getElementById("splashScreen");
+      if (!splash || splash.getAttribute("data-done") === "1") return;
+      splash.setAttribute("data-done", "1");
+      splash.className = "is-hidden";
+      setTimeout(function () {
+        splash.style.display = "none";
+      }, 480);
     }
+
+    var dimBtn = document.getElementById("dimBtn");
+    if (dimBtn) dimBtn.addEventListener("click", cycleDim);
+
+    var resetTripBtn = document.getElementById("resetTripBtn");
+    if (resetTripBtn) resetTripBtn.addEventListener("click", resetTrip);
 
     var homeBtn = document.getElementById("homeBtn");
     if (homeBtn) {
-      homeBtn.addEventListener("click", enterFullscreen);
+      homeBtn.addEventListener("click", function () {
+        saveTripState();
+        homeBtn.textContent = "ÇIKILIYOR...";
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.exitApp === "function") {
+          try {
+            window.AndroidBridge.exitApp();
+            return;
+          } catch (_) {}
+        }
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.goHome === "function") {
+          try {
+            window.AndroidBridge.goHome();
+            return;
+          } catch (_) {}
+        }
+
+        try {
+          window.close();
+        } catch (_) {}
+      });
     }
 
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) saveTripState();
+    });
+
+    loadDimState();
+    loadTripState();
+    renderTrip();
     updateClock();
-    setInterval(updateClock, 1000);
+    setTimeout(hideSplash, 1800);
+
+    setInterval(function () {
+      updateClock();
+      tickTrip();
+    }, 1000);
+
     fetchWeather();
     setInterval(fetchWeather, 15 * 60 * 1000);
   </script>
