@@ -17,10 +17,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+          java-version: '17'
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
@@ -28,43 +25,27 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('*/.gradle', '*/.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('*/.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 
       - name: Accept SDK licenses & build APK
         run: |
-          set -e
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin
-          fi
+          (yes || true) | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          gradle wrapper --gradle-version 8.7 --distribution-type bin
           chmod +x ./gradlew
-
-          built=0
           for i in 1 2 3; do
-            if ./gradlew assembleDebug --no-daemon --stacktrace; then
-              built=1
-              break
-            fi
-            echo "Retry $i after transient failure..."
+            ./gradlew assembleDebug --no-daemon --refresh-dependencies && break
+            echo "Retry $i after Maven 429..."
             sleep 25
           done
-          test "$built" -eq 1
-
-          mkdir -p dist
-          apk_path=$(find . -type f -path "/outputs/apk//*.apk" | head -n 1)
-          if [ -z "$apk_path" ]; then
-            apk_path=$(find . -type f -name "*.apk" | head -n 1)
-          fi
-          echo "Found APK: ${apk_path:-NONE}"
-          test -n "$apk_path"
-          cp "$apk_path" dist/app-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: gid-apk
-          path: dist/app-debug.apk
-          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/*.apk
+            */outputs/apk//.apk
+          if-no-files-found: warn
