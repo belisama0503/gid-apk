@@ -33,31 +33,38 @@ jobs:
         run: |
           set -e
           (yes || true) | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin
+
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            GRADLE_CMD="./gradlew"
+          else
+            gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
+            chmod +x ./gradlew
+            GRADLE_CMD="./gradlew"
           fi
-          chmod +x ./gradlew
+
+          built=0
           for i in 1 2 3; do
-            if ./gradlew assembleDebug --no-daemon --stacktrace; then
+            if $GRADLE_CMD assembleDebug --no-daemon --stacktrace; then
+              built=1
               break
             fi
             echo "Retry $i after transient failure..."
             sleep 25
           done
+          test "$built" -eq 1
 
-      - name: Inspect outputs
+      - name: Collect APK
         run: |
-          ls -la
-          ls -la app 2>/dev/null || true
-          find . -maxdepth 6 -type f -name "*.apk" -print || true
+          set -e
           mkdir -p dist
-          apk=$(find . -type f -name "*.apk" | head -n 1 || true)
-          if [ -n "$apk" ]; then
-            cp "$apk" dist/app-debug.apk
-            echo "COPIED=$apk"
-          else
-            echo "NO_APK_FOUND"
+          apk_path=$(find . -type f -path "/outputs/apk//*.apk" | head -n 1 || true)
+          if [ -z "$apk_path" ]; then
+            apk_path=$(find . -type f -name ".apk" ! -path "./dist/" | head -n 1 || true)
           fi
+          echo "APK_PATH=${apk_path:-NONE}"
+          test -n "$apk_path"
+          cp "$apk_path" dist/app-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
