@@ -33,37 +33,25 @@ jobs:
         run: |
           set -e
           (yes || true) | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
-
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            GRADLE_CMD="./gradlew"
-          else
+          if [ ! -f ./gradlew ]; then
             gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
-            chmod +x ./gradlew
-            GRADLE_CMD="./gradlew"
           fi
-
-          built=0
-          for i in 1 2 3; do
-            if $GRADLE_CMD assembleDebug --no-daemon --stacktrace; then
-              built=1
-              break
-            fi
-            echo "Retry $i after transient failure..."
-            sleep 25
-          done
-          test "$built" -eq 1
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Collect APK
         run: |
           set -e
           mkdir -p dist
-          apk_path=$(find . -type f -path "/outputs/apk//*.apk" | head -n 1 || true)
+          echo "--- APK search ---"
+          find . -path './.git' -prune -o -path './dist' -prune -o -name '*.apk' -print || true
+          apk_path=$(find . -path './.git' -prune -o -path './dist' -prune -o -name '*.apk' -print | head -n 1 || true)
           if [ -z "$apk_path" ]; then
-            apk_path=$(find . -type f -name ".apk" ! -path "./dist/" | head -n 1 || true)
+            echo "--- build dirs ---"
+            find . -maxdepth 4 -path './build*' -o -path './app/build*' 2>/dev/null || true
+            exit 1
           fi
-          echo "APK_PATH=${apk_path:-NONE}"
-          test -n "$apk_path"
+          echo "APK_PATH=$apk_path"
           cp "$apk_path" dist/app-debug.apk
 
       - name: Upload APK artifact
